@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPv4 vs IPv6</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>IPv4 vs IPv6</h1>
+    <p>Tecnología de las Comunicaciones 2 — calculadora y comparación de las dos versiones del protocolo IP.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Analizar una dirección</h2>
+      <form id="form-ip">
+        <input id="entrada-ip" autocomplete="off" spellcheck="false" placeholder="192.168.1.10/24 o 2001:db8::1/64">
+        <button>Analizar</button>
+      </form>
+      <div class="ejemplos" id="ejemplos"></div>
+      <p class="error" id="error-ip"></p>
+      <div id="resultado-ip"></div>
+    </section>
+
+    <section>
+      <h2>De MAC a IPv6 (EUI-64)</h2>
+      <p class="nota">Con SLAAC un equipo se arma solo su dirección a partir de la MAC, sin DHCP.</p>
+      <form id="form-mac">
+        <input id="entrada-mac" autocomplete="off" spellcheck="false" placeholder="00:1a:2b:3c:4d:5e" value="00:1a:2b:3c:4d:5e">
+        <button>Convertir</button>
+      </form>
+      <p class="error" id="error-mac"></p>
+      <table id="resultado-mac"></table>
+    </section>
+
+    <section>
+      <h2>Las cabeceras</h2>
+      <p class="nota">Cada fila son 32 bits. La de IPv6 es más grande por las direcciones pero más simple: tiene la mitad de campos y tamaño fijo.</p>
+      <div class="leyenda">
+        <span class="igual">se mantiene</span>
+        <span class="cambia">cambia de nombre o tamaño</span>
+        <span class="sale">no está en IPv6</span>
+        <span class="nuevo">nuevo en IPv6</span>
+      </div>
+      <h3>IPv4 (20 a 60 bytes)</h3>
+      <div class="cabecera" id="cabecera-v4"></div>
+      <h3>IPv6 (40 bytes fijos)</h3>
+      <div class="cabecera" id="cabecera-v6"></div>
+    </section>
+
+    <section>
+      <h2>Comparación</h2>
+      <table class="comparacion" id="comparacion"></table>
+      <p class="nota" id="dato-curioso"></p>
+    </section>
+  </main>
+
+  <script src="ip.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
