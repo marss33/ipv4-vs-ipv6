@@ -1,5 +1,5 @@
 # IPv4 vs IPv6
 
-Página que hice para Tecnología de las Comunicaciones 2 para entender las diferencias entre IPv4 e IPv6. Le ponés una dirección y te calcula la red, la máscara, el rango, de qué tipo es y te muestra los bits. También pasa una MAC a IPv6 con EUI-64 y compara las cabeceras y las características de los dos protocolos.
+Página que hice para Tecnología de las Comunicaciones 2 para entender las diferencias entre IPv4 e IPv6. Tiene la teoría resumida, una calculadora de direcciones y subredes, los pasos para abreviar IPv6, EUI-64, un paquete que pasa por routers para ver qué hace cada versión, ejemplos de dual stack, tunneling y traducción, y preguntas para practicar. Casi todo tiene un botón para generar ejemplos al azar.
 
 Está hecha en JavaScript sin librerías, así que alcanza con abrir el index.html en el navegador.
