@@ -21,37 +21,30 @@ const svg = (nombre) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre]}</svg>`;
 
 const VISTAS = [
-  { id: 'teoria', titulo: 'Teoría', desc: 'Qué es IP, por qué existe IPv6, la cabecera y la convivencia.', icono: 'libro', color: '#c86bff' },
-  { id: 'analizar', titulo: 'Analizar dirección', desc: 'Red, rango, tipo y bits de cualquier IPv4 o IPv6.', icono: 'lupa', color: '#5b8cff' },
-  { id: 'abreviar', titulo: 'Abreviar IPv6', desc: 'Las dos reglas aplicadas paso a paso.', icono: 'tijera', color: '#2fd3c0' },
-  { id: 'subredes', titulo: 'Subredes', desc: 'Dividí una red y mirá cómo queda repartida.', icono: 'grilla', color: '#ffb547' },
-  { id: 'eui64', titulo: 'EUI-64', desc: 'Cómo un equipo arma su IPv6 a partir de la MAC.', icono: 'chip', color: '#ff6b9a' },
-  { id: 'cabeceras', titulo: 'Cabeceras', desc: 'Campo por campo: qué se mantiene, qué cambia y qué se fue.', icono: 'capas', color: '#7c9cff' },
-  { id: 'paquete', titulo: 'Paquete por routers', desc: 'El mismo paquete en IPv4 e IPv6 viajando salto a salto.', icono: 'avion', color: '#ff8a3d' },
-  { id: 'convivencia', titulo: 'Convivencia', desc: 'Dual stack, tunneling y traducción con ejemplos.', icono: 'puente', color: '#4cd685' },
-  { id: 'comparacion', titulo: 'Comparación', desc: 'Todas las diferencias en una tabla filtrable.', icono: 'columnas', color: '#a0a8ff' },
-  { id: 'practicar', titulo: 'Practicar', desc: 'Preguntas al azar con corrección y explicación.', icono: 'diana', color: '#ff5d5d' },
+  { id: 'teoria', corto: 'Teoría', titulo: 'Teoría', desc: 'Qué es IP, por qué existe IPv6, la cabecera y la convivencia.', icono: 'libro', color: '#c86bff' },
+  { id: 'analizar', corto: 'Analizar', titulo: 'Analizar dirección', desc: 'Red, rango, tipo y bits de cualquier IPv4 o IPv6.', icono: 'lupa', color: '#5b8cff' },
+  { id: 'abreviar', corto: 'Abreviar', titulo: 'Abreviar IPv6', desc: 'Las dos reglas aplicadas paso a paso.', icono: 'tijera', color: '#2fd3c0' },
+  { id: 'subredes', corto: 'Subredes', titulo: 'Subredes', desc: 'Dividí una red y mirá cómo queda repartida.', icono: 'grilla', color: '#ffb547' },
+  { id: 'eui64', corto: 'EUI-64', titulo: 'EUI-64', desc: 'Cómo un equipo arma su IPv6 a partir de la MAC.', icono: 'chip', color: '#ff6b9a' },
+  { id: 'cabeceras', corto: 'Cabeceras', titulo: 'Cabeceras', desc: 'Campo por campo: qué se mantiene, qué cambia y qué se fue.', icono: 'capas', color: '#7c9cff' },
+  { id: 'paquete', corto: 'Paquete', titulo: 'Paquete por routers', desc: 'El mismo paquete en IPv4 e IPv6 viajando salto a salto.', icono: 'avion', color: '#ff8a3d' },
+  { id: 'convivencia', corto: 'Convivencia', titulo: 'Convivencia', desc: 'Dual stack, tunneling y traducción con ejemplos.', icono: 'puente', color: '#4cd685' },
+  { id: 'comparacion', corto: 'Comparar', titulo: 'Comparación', desc: 'Todas las diferencias en una tabla filtrable.', icono: 'columnas', color: '#a0a8ff' },
+  { id: 'practicar', corto: 'Practicar', titulo: 'Practicar', desc: 'Preguntas al azar con corrección y explicación.', icono: 'diana', color: '#ff5d5d' },
 ];
 
-// ---------- Tarjetas del menú (se usan en el inicio y en el menú desplegable) ----------
+// ---------- Botones del menú: un ícono y una palabra (en el inicio y en el menú) ----------
 
 function tarjetaMenu(v, i) {
   const a = crear('a', 'tarjeta-menu');
   a.href = '#' + v.id;
   a.dataset.vista = v.id;
+  a.title = v.desc;
   a.style.setProperty('--c', v.color);
   a.style.setProperty('--i', i);
   const icono = crear('span', 'icono-tarjeta');
   icono.innerHTML = svg(v.icono);
-  const textos = crear('span', 'textos');
-  textos.append(crear('strong', '', v.titulo), crear('small', '', v.desc));
-  a.append(icono, textos, crear('span', 'flechita', '→'));
-  // un brillo que sigue al mouse
-  a.addEventListener('pointermove', (e) => {
-    const r = a.getBoundingClientRect();
-    a.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    a.style.setProperty('--my', `${e.clientY - r.top}px`);
-  });
+  a.append(icono, crear('span', 'nombre-tarjeta', v.corto));
   return a;
 }
 
@@ -123,8 +116,7 @@ function cerrarMenu() {
 }
 
 $('abrir-menu').onclick = () => ($('menu').hidden ? abrirMenu() : cerrarMenu());
-$('cerrar-menu').onclick = cerrarMenu;
-$('menu').onclick = (e) => { if (e.target === $('menu')) cerrarMenu(); };
+$('menu').onclick = (e) => { if (!e.target.closest('.tarjeta-menu')) cerrarMenu(); };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') cerrarMenu();
 });
