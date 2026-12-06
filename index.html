@@ -7,182 +7,294 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <header>
-    <h1>IPv4 vs IPv6</h1>
-    <p>Tecnología de las Comunicaciones 2 — teoría, calculadoras y demostraciones de las dos versiones del protocolo IP.</p>
+  <div class="fondo-animado" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="barra">
+    <a href="#inicio" class="marca-sitio" title="Inicio">
+      <span class="logo">IP</span>
+      <span class="marca-texto">v4 <em>vs</em> v6</span>
+    </a>
+    <span class="titulo-vista" id="titulo-vista"></span>
+    <div class="barra-der">
+      <button type="button" class="boton-icono" id="boton-tema" title="Cambiar tema claro / oscuro"></button>
+      <button type="button" class="boton-menu" id="abrir-menu" aria-expanded="false">
+        <span class="hamburguesa"><i></i><i></i><i></i></span> Menú
+      </button>
+    </div>
   </header>
 
-  <nav>
-    <a href="#teoria">Teoría</a>
-    <a href="#analizar">Analizar</a>
-    <a href="#abreviar">Abreviar</a>
-    <a href="#subredes">Subredes</a>
-    <a href="#eui64">EUI-64</a>
-    <a href="#cabeceras">Cabeceras</a>
-    <a href="#paquete">Paquete</a>
-    <a href="#convivencia">Convivencia</a>
-    <a href="#comparacion">Comparación</a>
-    <a href="#practicar">Practicar</a>
-  </nav>
+  <div class="menu" id="menu" hidden>
+    <div class="menu-contenido">
+      <div class="menu-cabeza">
+        <h2>¿Qué querés ver?</h2>
+        <button type="button" class="boton-icono" id="cerrar-menu" title="Cerrar (Esc)">✕</button>
+      </div>
+      <div class="grilla-menu" id="menu-grilla"></div>
+    </div>
+  </div>
 
   <main>
-    <section id="teoria">
-      <h2>Teoría</h2>
-      <details open>
-        <summary>Qué es IP</summary>
-        <p>IP es el protocolo de la capa de red (la capa Internet en TCP/IP). Le da a cada equipo una dirección lógica y se ocupa de que los paquetes viajen de un origen a un destino a través de varias redes. Trabaja al mejor esfuerzo: no garantiza que el paquete llegue.</p>
-        <p>IPv6 es la versión 6 del protocolo, creada para reemplazar a IPv4.</p>
-      </details>
-      <details>
-        <summary>Por qué existe IPv6</summary>
-        <p>IPv4 usa direcciones de 32 bits, unas 4.300 millones. Internet creció tanto que quedaron chicas: el 3 de febrero de 2011 la IANA, que reparte las direcciones a nivel mundial, entregó sus últimos bloques. Los proveedores siguen usando las que ya tenían, pero no hay nuevas.</p>
-        <p>Para estirarlas se usó NAT, que traduce direcciones: muchos equipos de una red interna comparten una sola dirección pública. Funciona, pero rompe la comunicación directa de extremo a extremo y causa problemas con aplicaciones orientadas a la conexión.</p>
-        <p>Además IPv4 necesita mucha configuración manual (por eso apareció DHCP), tiene soporte limitado para tiempo real y en datagramas cifrados no permite diferenciar TCP de UDP. IPv6 resuelve todo esto.</p>
-      </details>
-      <details>
-        <summary>Cómo es una dirección IPv6</summary>
-        <p>Tiene 128 bits, contra 32 de IPv4: un número enorme de direcciones, suficiente para darle una a cada dispositivo sin NAT.</p>
-        <p>Se escribe en hexadecimal porque 128 bits en binario son ilegibles: 8 grupos de 16 bits (4 dígitos hexa cada uno) separados por dos puntos, como <code>2001:0db8:0000:130f:0000:0000:0872:140b</code>.</p>
-        <p>Se puede abreviar con 2 reglas: omitir los ceros a la izquierda de cada grupo y reemplazar una sola vez una secuencia de grupos en cero por <code>::</code>. Queda <code>2001:db8:0:130f::872:140b</code>. <a href="#abreviar">Probalo paso a paso.</a></p>
-        <p>En las direcciones unicast los primeros 64 bits identifican la red y los otros 64 al host. La parte del host se puede asignar a mano o de forma automática (DHCPv6 o <a href="#eui64">EUI-64</a>).</p>
-      </details>
-      <details>
-        <summary>La cabecera</summary>
-        <p>La cabecera IPv6 es más simple que la de IPv4: solo tiene los campos que se usan habitualmente, y por eso se procesa más rápido.</p>
-        <ul>
-          <li>Version: vale 6 (0110 en binario).</li>
-          <li>Traffic Class: clase o prioridad del paquete.</li>
-          <li>Flow Label: identifica paquetes de un mismo flujo para que el router los trate igual.</li>
-          <li>Payload Length: tamaño de los datos (payload).</li>
-          <li>Next Header: indica qué viene después, el protocolo de los datos o una cabecera de extensión.</li>
-          <li>Hop Limit: equivalente al TTL. Cada router le resta 1 y al llegar a 0 lo descarta, para que no circule para siempre.</li>
-          <li>Direcciones de origen y destino, de 128 bits.</li>
-        </ul>
-        <p>No tiene HLEN (su tamaño es fijo: 40 octetos), no tiene checksum (el control de errores va a las capas superiores) y no tiene campos de fragmentación. Lo opcional va en cabeceras de extensión, identificadas con un valor y enlazadas con Next Header.</p>
-        <p>El paquete es más grande por las direcciones, pero cada router trabaja menos. <a href="#paquete">Mirá la demostración.</a></p>
-      </details>
-      <details>
-        <summary>Ventajas</summary>
-        <ul>
-          <li>Gran espacio de direcciones.</li>
-          <li>Más sencillo en campos.</li>
-          <li>Más rápido, menos procesamiento en los routers.</li>
-          <li>Cabecera extensible.</li>
-          <li>Menos configuración manual (SLAAC).</li>
-        </ul>
-      </details>
-      <details>
-        <summary>Convivencia con IPv4</summary>
-        <p>IPv6 no es compatible directamente con IPv4, por eso existen 3 mecanismos: dual stack, tunneling y traducción. <a href="#convivencia">Ver cómo funciona cada uno.</a></p>
-      </details>
-    </section>
-
-    <section id="analizar">
-      <h2>Analizar una dirección</h2>
-      <p class="nota">IPv4 o IPv6, con o sin prefijo. Calcula la red, el rango, el tipo y muestra los bits.</p>
-      <form id="form-ip">
-        <input id="entrada-ip" autocomplete="off" spellcheck="false" placeholder="192.168.1.10/24 o 2001:db8::1/64">
-        <button>Analizar</button>
-        <button type="button" class="azar" id="azar-ip">🎲 Al azar</button>
-      </form>
-      <div class="ejemplos">
-        <button type="button" class="chico" id="azar-ip4">IPv4 al azar</button>
-        <button type="button" class="chico" id="azar-ip6">IPv6 al azar</button>
+    <!-- ================= INICIO ================= -->
+    <section class="vista" id="inicio">
+      <div class="hero">
+        <span class="pildora">Tecnología de las Comunicaciones 2</span>
+        <h1><span class="g4">IPv4</span> <span class="vs">vs</span> <span class="g6">IPv6</span></h1>
+        <p class="bajada">Teoría, calculadoras y demostraciones interactivas de las dos versiones del protocolo IP.</p>
+        <div class="versus">
+          <div class="lado lado-v4">
+            <small>IPv4 · 32 bits</small>
+            <strong class="mono" id="cuenta-v4">4.294.967.296</strong>
+            <span>direcciones posibles</span>
+          </div>
+          <div class="vs-circulo">VS</div>
+          <div class="lado lado-v6">
+            <small>IPv6 · 128 bits</small>
+            <strong class="mono" id="cuenta-v6">340.282.366.920.938.463.463.374.607.431.768.211.456</strong>
+            <span>direcciones posibles</span>
+          </div>
+        </div>
+        <div class="acciones">
+          <a class="boton" href="#teoria">Empezar por la teoría</a>
+          <a class="boton secundario" href="#practicar">Ir a practicar</a>
+          <button type="button" class="boton secundario" id="sorprendeme">🎲 Sorprendeme</button>
+        </div>
       </div>
-      <p class="error" id="error-ip"></p>
-      <div id="resultado-ip"></div>
+      <div class="grilla-menu" id="inicio-grilla"></div>
     </section>
 
-    <section id="abreviar">
-      <h2>Abreviar y expandir IPv6</h2>
-      <p class="nota">Escribila completa o abreviada: muestra las dos reglas aplicadas paso a paso.</p>
-      <form id="form-abreviar">
-        <input id="entrada-abreviar" autocomplete="off" spellcheck="false" value="2001:0db8:0000:130f:0000:0000:0872:140b">
-        <button>Ver pasos</button>
-        <button type="button" class="azar" id="azar-abreviar">🎲 Al azar</button>
-      </form>
-      <p class="error" id="error-abreviar"></p>
-      <div id="resultado-abreviar"></div>
-    </section>
-
-    <section id="subredes">
-      <h2>Dividir en subredes</h2>
-      <p class="nota">Cuántos bits hay que pedirle prestados al host y cómo quedan las subredes.</p>
-      <form id="form-subredes">
-        <input id="entrada-red" autocomplete="off" spellcheck="false" value="192.168.10.0/24" placeholder="red/prefijo">
-        <input id="entrada-cantidad" class="cantidad" type="number" min="2" value="6" title="Cantidad de subredes">
-        <button>Dividir</button>
-        <button type="button" class="azar" id="azar-subredes">🎲 Al azar</button>
-      </form>
-      <p class="error" id="error-subredes"></p>
-      <div id="resultado-subredes"></div>
-    </section>
-
-    <section id="eui64">
-      <h2>De MAC a IPv6 (EUI-64)</h2>
-      <p class="nota">Con SLAAC un equipo se arma solo su dirección a partir de la MAC, sin DHCP.</p>
-      <form id="form-mac">
-        <input id="entrada-mac" autocomplete="off" spellcheck="false" placeholder="00:1a:2b:3c:4d:5e" value="00:1a:2b:3c:4d:5e">
-        <button>Convertir</button>
-        <button type="button" class="azar" id="azar-mac">🎲 Al azar</button>
-      </form>
-      <p class="error" id="error-mac"></p>
-      <table id="resultado-mac"></table>
-    </section>
-
-    <section id="cabeceras">
-      <h2>Las cabeceras</h2>
-      <p class="nota">Cada fila son 32 bits. La de IPv6 es más grande por las direcciones pero más simple: tiene la mitad de campos y tamaño fijo. Pasá el mouse por un campo para ver qué es.</p>
-      <div class="leyenda">
-        <span class="igual">se mantiene</span>
-        <span class="cambia">cambia de nombre o tamaño</span>
-        <span class="sale">no está en IPv6</span>
-        <span class="nuevo">nuevo en IPv6</span>
+    <!-- ================= TEORÍA ================= -->
+    <section class="vista" id="teoria">
+      <div class="panel acordeon">
+        <details open>
+          <summary><span class="num">1</span> Qué es IP</summary>
+          <div class="contenido">
+            <p>IP es el protocolo de la capa de red (la capa Internet en TCP/IP). Le da a cada equipo una dirección lógica y se ocupa de que los paquetes viajen de un origen a un destino a través de varias redes. Trabaja al mejor esfuerzo: no garantiza que el paquete llegue.</p>
+            <p>IPv6 es la versión 6 del protocolo, creada para reemplazar a IPv4.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="num">2</span> Por qué existe IPv6</summary>
+          <div class="contenido">
+            <p>IPv4 usa direcciones de 32 bits, unas 4.300 millones. Internet creció tanto que quedaron chicas: el 3 de febrero de 2011 la IANA, que reparte las direcciones a nivel mundial, entregó sus últimos bloques. Los proveedores siguen usando las que ya tenían, pero no hay nuevas.</p>
+            <p>Para estirarlas se usó NAT, que traduce direcciones: muchos equipos de una red interna comparten una sola dirección pública. Funciona, pero rompe la comunicación directa de extremo a extremo y causa problemas con aplicaciones orientadas a la conexión.</p>
+            <p>Además IPv4 necesita mucha configuración manual (por eso apareció DHCP), tiene soporte limitado para tiempo real y en datagramas cifrados no permite diferenciar TCP de UDP. IPv6 resuelve todo esto.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="num">3</span> Cómo es una dirección IPv6</summary>
+          <div class="contenido">
+            <p>Tiene 128 bits, contra 32 de IPv4: un número enorme de direcciones, suficiente para darle una a cada dispositivo sin NAT.</p>
+            <p>Se escribe en hexadecimal porque 128 bits en binario son ilegibles: 8 grupos de 16 bits (4 dígitos hexa cada uno) separados por dos puntos, como <code>2001:0db8:0000:130f:0000:0000:0872:140b</code>.</p>
+            <p>Se puede abreviar con 2 reglas: omitir los ceros a la izquierda de cada grupo y reemplazar una sola vez una secuencia de grupos en cero por <code>::</code>. Queda <code>2001:db8:0:130f::872:140b</code>.</p>
+            <p>En las direcciones unicast los primeros 64 bits identifican la red y los otros 64 al host. La parte del host se puede asignar a mano o de forma automática (DHCPv6 o EUI-64).</p>
+            <p class="links"><a href="#abreviar">Abreviar paso a paso →</a> <a href="#eui64">Ver EUI-64 →</a></p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="num">4</span> La cabecera</summary>
+          <div class="contenido">
+            <p>La cabecera IPv6 es más simple que la de IPv4: solo tiene los campos que se usan habitualmente, y por eso se procesa más rápido.</p>
+            <ul>
+              <li><b>Version</b>: vale 6 (0110 en binario).</li>
+              <li><b>Traffic Class</b>: clase o prioridad del paquete.</li>
+              <li><b>Flow Label</b>: identifica paquetes de un mismo flujo para que el router los trate igual.</li>
+              <li><b>Payload Length</b>: tamaño de los datos (payload).</li>
+              <li><b>Next Header</b>: indica qué viene después, el protocolo de los datos o una cabecera de extensión.</li>
+              <li><b>Hop Limit</b>: equivalente al TTL. Cada router le resta 1 y al llegar a 0 lo descarta, para que no circule para siempre.</li>
+              <li><b>Direcciones</b> de origen y destino, de 128 bits.</li>
+            </ul>
+            <p>No tiene HLEN (su tamaño es fijo: 40 octetos), no tiene checksum (el control de errores va a las capas superiores) y no tiene campos de fragmentación. Lo opcional va en cabeceras de extensión, identificadas con un valor y enlazadas con Next Header.</p>
+            <p>El paquete es más grande por las direcciones, pero cada router trabaja menos.</p>
+            <p class="links"><a href="#cabeceras">Ver las cabeceras →</a> <a href="#paquete">Ver un paquete pasando por routers →</a></p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="num">5</span> Ventajas</summary>
+          <div class="contenido">
+            <ul class="checks">
+              <li>Gran espacio de direcciones.</li>
+              <li>Más sencillo en campos.</li>
+              <li>Más rápido, menos procesamiento en los routers.</li>
+              <li>Cabecera extensible.</li>
+              <li>Menos configuración manual (SLAAC).</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary><span class="num">6</span> Convivencia con IPv4</summary>
+          <div class="contenido">
+            <p>IPv6 no es compatible directamente con IPv4, por eso existen 3 mecanismos: dual stack, tunneling y traducción.</p>
+            <p class="links"><a href="#convivencia">Ver cómo funciona cada uno →</a></p>
+          </div>
+        </details>
       </div>
-      <h3>IPv4 (20 a 60 bytes)</h3>
-      <div class="cabecera" id="cabecera-v4"></div>
-      <h3>IPv6 (40 bytes fijos)</h3>
-      <div class="cabecera" id="cabecera-v6"></div>
     </section>
 
-    <section id="paquete">
-      <h2>Un paquete pasando por routers</h2>
-      <p class="nota">El mismo envío armado en IPv4 y en IPv6. En cada router se ve cuánto trabajo le da cada uno: en IPv4 hay que tocar el TTL, recalcular el checksum y a veces fragmentar; en IPv6 solo se baja el Hop Limit. Los enlaces tienen MTU al azar (1500, 1400 o 1280).</p>
-      <div class="botones">
-        <button type="button" id="paquete-router">Pasar por un router</button>
-        <button type="button" class="azar" id="paquete-azar">🎲 Paquete al azar</button>
+    <!-- ================= ANALIZAR ================= -->
+    <section class="vista" id="analizar">
+      <div class="panel">
+        <form id="form-ip" class="buscador">
+          <input id="entrada-ip" autocomplete="off" spellcheck="false" placeholder="192.168.1.10/24 o 2001:db8::1/64">
+          <button class="boton">Analizar</button>
+        </form>
+        <div class="fila-botones">
+          <button type="button" class="boton azar" id="azar-ip">🎲 Al azar</button>
+          <button type="button" class="chip-boton" id="azar-ip4">IPv4 al azar</button>
+          <button type="button" class="chip-boton" id="azar-ip6">IPv6 al azar</button>
+        </div>
+        <p class="error" id="error-ip"></p>
       </div>
-      <p class="resumen" id="paquete-resumen"></p>
-      <div id="paquete-v4"></div>
-      <div id="paquete-v6"></div>
-      <table class="registro" id="paquete-registro"></table>
-    </section>
-
-    <section id="convivencia">
-      <h2>Convivencia: los 3 mecanismos</h2>
-      <p class="nota">IPv6 no es compatible directamente con IPv4. Cada ejemplo se puede regenerar con otras direcciones.</p>
-      <div id="convivencia-demos"></div>
-    </section>
-
-    <section id="comparacion">
-      <h2>Comparación</h2>
-      <table class="comparacion" id="tabla-comparacion"></table>
-      <p class="nota" id="dato-curioso"></p>
-    </section>
-
-    <section id="practicar">
-      <h2>Practicar</h2>
-      <p class="nota">Preguntas al azar sobre todo lo de arriba, con la explicación de cada respuesta.</p>
-      <div class="botones">
-        <select id="tema">
-          <option value="todo">Todos los temas</option>
-          <option value="direcciones">Direcciones IPv6</option>
-          <option value="subredes">Redes y subredes</option>
-          <option value="teoria">Teoría</option>
-        </select>
-        <span class="puntaje" id="puntaje"></span>
+      <div class="panel" id="panel-resultado-ip">
+        <div id="resultado-ip"></div>
+        <div class="deslizador">
+          <label for="prefijo-rango">Mové el prefijo y mirá cómo cambia la red <strong id="valor-prefijo"></strong></label>
+          <input type="range" id="prefijo-rango" min="0" max="32" value="24">
+        </div>
+        <div id="bits-ip"></div>
       </div>
-      <div id="pregunta"></div>
+    </section>
+
+    <!-- ================= ABREVIAR ================= -->
+    <section class="vista" id="abreviar">
+      <div class="panel">
+        <form id="form-abreviar" class="buscador">
+          <input id="entrada-abreviar" autocomplete="off" spellcheck="false" value="2001:0db8:0000:130f:0000:0000:0872:140b">
+          <button class="boton">Ver pasos</button>
+        </form>
+        <div class="fila-botones">
+          <button type="button" class="boton azar" id="azar-abreviar">🎲 Al azar</button>
+          <span class="nota">Se actualiza mientras escribís. Probá también con una abreviada, como 2001:db8::1.</span>
+        </div>
+        <p class="error" id="error-abreviar"></p>
+      </div>
+      <div class="panel" id="resultado-abreviar"></div>
+    </section>
+
+    <!-- ================= SUBREDES ================= -->
+    <section class="vista" id="subredes">
+      <div class="panel">
+        <form id="form-subredes" class="buscador">
+          <input id="entrada-red" autocomplete="off" spellcheck="false" value="192.168.10.0/24" placeholder="red/prefijo">
+          <input id="entrada-cantidad" class="cantidad" type="number" min="2" value="6" title="Cantidad de subredes">
+          <button class="boton">Dividir</button>
+        </form>
+        <div class="fila-botones">
+          <button type="button" class="boton azar" id="azar-subredes">🎲 Al azar</button>
+          <span class="nota">Red con su prefijo y cuántas subredes querés.</span>
+        </div>
+        <p class="error" id="error-subredes"></p>
+      </div>
+      <div class="panel" id="resultado-subredes"></div>
+    </section>
+
+    <!-- ================= EUI-64 ================= -->
+    <section class="vista" id="eui64">
+      <div class="panel">
+        <form id="form-mac" class="buscador">
+          <input id="entrada-mac" autocomplete="off" spellcheck="false" placeholder="00:1a:2b:3c:4d:5e" value="00:1a:2b:3c:4d:5e">
+          <button class="boton">Convertir</button>
+        </form>
+        <div class="fila-botones">
+          <button type="button" class="boton azar" id="azar-mac">🎲 MAC al azar</button>
+          <button type="button" class="chip-boton" id="repetir-eui">▶ Repetir animación</button>
+        </div>
+        <p class="error" id="error-mac"></p>
+      </div>
+      <div class="panel">
+        <div id="eui-anim"></div>
+      </div>
+    </section>
+
+    <!-- ================= CABECERAS ================= -->
+    <section class="vista" id="cabeceras">
+      <div class="panel">
+        <div class="leyenda" id="leyenda">
+          <button type="button" data-estado="igual" class="igual">se mantiene</button>
+          <button type="button" data-estado="cambia" class="cambia">cambia de nombre o tamaño</button>
+          <button type="button" data-estado="sale" class="sale">no está en IPv6</button>
+          <button type="button" data-estado="nuevo" class="nuevo">nuevo en IPv6</button>
+        </div>
+        <p class="nota">Tocá un color para filtrar. Pasá el mouse o tocá un campo para ver qué es y cuál es su equivalente en la otra versión.</p>
+        <div id="diagramas">
+          <h3><span class="punto v4"></span> IPv4 <small>20 a 60 bytes</small></h3>
+          <div class="cabecera" id="cabecera-v4"></div>
+          <h3><span class="punto v6"></span> IPv6 <small>40 bytes fijos</small></h3>
+          <div class="cabecera" id="cabecera-v6"></div>
+        </div>
+        <div class="info-campo" id="info-campo">
+          <span class="nota">Elegí un campo de cualquiera de las dos cabeceras.</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Tamaño de la cabecera</h3>
+        <div class="barras-tam" id="barras-tam">
+          <div><span>IPv4 sin opciones</span><i class="v4" style="--w: 33.3%">20 bytes</i></div>
+          <div><span>IPv4 con todas las opciones</span><i class="v4" style="--w: 100%">60 bytes</i></div>
+          <div><span>IPv6 siempre</span><i class="v6" style="--w: 66.6%">40 bytes</i></div>
+        </div>
+        <p class="nota">IPv6 es más grande por las direcciones (32 de los 40 bytes), pero tiene 8 campos en vez de 13 y siempre el mismo tamaño: el router sabe dónde está cada cosa sin calcular nada.</p>
+      </div>
+    </section>
+
+    <!-- ================= PAQUETE ================= -->
+    <section class="vista" id="paquete">
+      <div class="panel">
+        <div class="fila-botones">
+          <button type="button" class="boton" id="paquete-router">Siguiente salto →</button>
+          <button type="button" class="boton secundario" id="paquete-auto">▶ Automático</button>
+          <button type="button" class="boton azar" id="paquete-azar">🎲 Paquete nuevo</button>
+        </div>
+        <p class="resumen" id="paquete-resumen"></p>
+        <div class="pista" id="pista"></div>
+      </div>
+      <div class="panel">
+        <table class="registro" id="paquete-registro"></table>
+        <p class="nota" id="registro-vacio">Tocá "Siguiente salto" para que el paquete avance. Cada router tiene un enlace de salida con una MTU distinta.</p>
+      </div>
+      <div class="panel">
+        <div id="paquete-v4"></div>
+        <div id="paquete-v6"></div>
+      </div>
+    </section>
+
+    <!-- ================= CONVIVENCIA ================= -->
+    <section class="vista" id="convivencia">
+      <div class="panel">
+        <div class="pestanas" id="pestanas"></div>
+        <div class="fila-botones derecha">
+          <button type="button" class="boton azar" id="convivencia-azar">🎲 Otro ejemplo</button>
+        </div>
+        <div id="convivencia-demo"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARACIÓN ================= -->
+    <section class="vista" id="comparacion">
+      <div class="panel">
+        <div class="segmentos" id="filtro-comparacion"></div>
+        <table class="comparacion" id="tabla-comparacion"></table>
+      </div>
+      <div class="panel dato">
+        <span class="dato-icono">🌍</span>
+        <p id="dato-curioso"></p>
+      </div>
+    </section>
+
+    <!-- ================= PRACTICAR ================= -->
+    <section class="vista" id="practicar">
+      <div class="panel">
+        <div class="practica-cabeza">
+          <select id="tema">
+            <option value="todo">Todos los temas</option>
+            <option value="direcciones">Direcciones IPv6</option>
+            <option value="subredes">Redes y subredes</option>
+            <option value="teoria">Teoría</option>
+          </select>
+          <span class="puntaje" id="puntaje">0 de 0</span>
+        </div>
+        <div class="progreso"><span id="barra-puntaje"></span></div>
+      </div>
+      <div class="panel" id="pregunta"></div>
     </section>
   </main>
 
@@ -192,5 +304,6 @@
   <script src="paquete.js"></script>
   <script src="convivencia.js"></script>
   <script src="practica.js"></script>
+  <script src="nav.js"></script>
 </body>
 </html>

@@ -10,8 +10,13 @@ const docV4 = () => elegir(['198.51.100.', '203.0.113.']) + entero(1, 254);
 function flujo(pasos) {
   const div = crear('div', 'flujo');
   pasos.forEach(([titulo, ...lineas], i) => {
-    if (i > 0) div.append(crear('span', 'flecha', '→'));
-    const caja = crear('div', 'caja');
+    if (i > 0) {
+      const f = crear('span', 'flecha', '→');
+      f.style.setProperty('--i', i - 0.5);
+      div.append(f);
+    }
+    const caja = crear('div', 'caja' + (i === pasos.length - 1 ? ' destacada' : ''));
+    caja.style.setProperty('--i', i);
     caja.append(crear('strong', '', titulo));
     for (const l of lineas) caja.append(crear('span', 'mono', l));
     div.append(caja);
@@ -76,9 +81,9 @@ function traduccion() {
   const datos = entero(40, 1200);
   const proto = elegir([6, 17]);
 
-  const tabla = crear('table', 'lista');
+  const tabla = crear('table', 'lista cascada');
   filaTabla(tabla, ['Campo IPv6', '', 'Campo IPv4'], 'th');
-  for (const fila of [
+  [
     [`Origen ${host}`, '→', `Origen ${publica} (la del traductor)`],
     [`Destino ${sintetica}`, '→', `Destino ${servidor} (los últimos 32 bits)`],
     [`Hop Limit ${hop}`, '→', `TTL ${hop - 1} (cuenta como un salto)`],
@@ -87,7 +92,7 @@ function traduccion() {
     [`Payload Length ${datos}`, '→', `Longitud total ${datos + 20} (suma la cabecera)`],
     ['Flow Label', '→', 'se pierde, IPv4 no tiene'],
     ['(no tiene)', '→', 'Checksum: el traductor lo tiene que calcular'],
-  ]) filaTabla(tabla, fila);
+  ].forEach((fila, i) => filaTabla(tabla, fila).style.setProperty('--i', i + 30));
 
   return [
     flujo([
@@ -102,21 +107,28 @@ function traduccion() {
 }
 
 const MECANISMOS = [
-  ['Dual stack (doble pila)', 'Los equipos y routers tienen IPv4 e IPv6 a la vez y usan la que tenga el destino.', dualStack],
-  ['Tunneling (túneles)', 'Para cruzar una red que solo tiene IPv4, el paquete IPv6 viaja metido adentro de un paquete IPv4.', tunel],
+  ['Dual stack', 'Los equipos y routers tienen IPv4 e IPv6 a la vez y usan la que tenga el destino.', dualStack],
+  ['Tunneling', 'Para cruzar una red que solo tiene IPv4, el paquete IPv6 viaja metido adentro de un paquete IPv4.', tunel],
   ['Traducción', 'Un equipo en el medio convierte las cabeceras IPv6 en IPv4 y al revés, para que se hablen equipos que tienen una sola de las dos.', traduccion],
 ];
 
-for (const [titulo, descripcion, demo] of MECANISMOS) {
-  const tarjeta = crear('div', 'mecanismo');
-  const cabeza = crear('div', 'cabeza');
-  const boton = crear('button', 'azar chico', '🎲 Otro ejemplo');
-  boton.type = 'button';
-  cabeza.append(crear('h3', '', titulo), boton);
-  const cuerpo = crear('div');
-  const regenerar = () => cuerpo.replaceChildren(...demo());
-  boton.onclick = regenerar;
-  tarjeta.append(cabeza, crear('p', '', descripcion), cuerpo);
-  $('convivencia-demos').append(tarjeta);
-  regenerar();
+let pestanaActual = 0;
+
+function mostrarMecanismo(i) {
+  pestanaActual = i;
+  const [, descripcion, demo] = MECANISMOS[i];
+  document.querySelectorAll('#pestanas button').forEach((b, j) => b.classList.toggle('activa', j === i));
+  $('pestanas').querySelector('.indicador').style.transform = `translateX(${i * 100}%)`;
+  $('convivencia-demo').replaceChildren(crear('p', 'descripcion', descripcion), ...demo());
 }
+
+$('pestanas').append(crear('span', 'indicador'));
+MECANISMOS.forEach(([titulo], i) => {
+  const b = crear('button', '', titulo);
+  b.type = 'button';
+  b.onclick = () => mostrarMecanismo(i);
+  $('pestanas').append(b);
+});
+$('convivencia-azar').onclick = () => mostrarMecanismo(pestanaActual);
+document.addEventListener('cambio-vista', (e) => { if (e.detail === 'convivencia') mostrarMecanismo(pestanaActual); });
+mostrarMecanismo(0);

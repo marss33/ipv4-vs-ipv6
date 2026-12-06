@@ -184,9 +184,29 @@ const PREGUNTAS = [
 const puntos = { bien: 0, total: 0, racha: 0 };
 
 function mostrarPuntaje() {
-  $('puntaje').textContent = puntos.total
-    ? `Bien: ${puntos.bien} de ${puntos.total}${puntos.racha >= 3 ? ` · racha de ${puntos.racha} 🔥` : ''}`
-    : '';
+  const el = $('puntaje');
+  el.textContent = `${puntos.bien} de ${puntos.total}` + (puntos.racha >= 3 ? ` · racha de ${puntos.racha} 🔥` : '');
+  reanimar(el, 'sube');
+  $('barra-puntaje').style.width = puntos.total ? (puntos.bien / puntos.total) * 100 + '%' : '0';
+}
+
+// Papelitos que saltan desde un punto de la pantalla
+function confeti(x, y) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colores = ['#ff8a3d', '#e25dd3', '#5b8cff', '#4cd685', '#ffb547'];
+  for (let i = 0; i < 18; i++) {
+    const c = crear('span', 'confeti');
+    const angulo = Math.random() * Math.PI * 2;
+    const fuerza = entero(60, 160);
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    c.style.background = elegir(colores);
+    c.style.setProperty('--dx', Math.cos(angulo) * fuerza + 'px');
+    c.style.setProperty('--dy', Math.sin(angulo) * fuerza - 60 + 'px');
+    c.style.setProperty('--rot', entero(-540, 540) + 'deg');
+    document.body.append(c);
+    setTimeout(() => c.remove(), 1100);
+  }
 }
 
 function nuevaPregunta(enfocar = true) {
@@ -195,16 +215,17 @@ function nuevaPregunta(enfocar = true) {
   const p = elegir(posibles)[1]();
   const cont = $('pregunta');
   cont.replaceChildren();
+  reanimar(cont, 'nueva');
   cont.append(crear('p', 'enunciado', p.texto));
-  if (p.dato) cont.append(crear('p', 'mono resaltado', p.dato));
+  if (p.dato) cont.append(crear('p', 'dato-pregunta', p.dato));
 
   const resultado = crear('div', 'resultado');
-  const otra = crear('button', 'azar', 'Otra pregunta →');
+  const otra = crear('button', 'boton', 'Otra pregunta →');
   otra.type = 'button';
-  otra.onclick = nuevaPregunta;
+  otra.onclick = () => nuevaPregunta();
 
   let respondida = false;
-  const responder = (resp, botonElegido) => {
+  const responder = (resp, origen) => {
     if (respondida || resp.trim() === '') return;
     respondida = true;
     const r = p.corregir(resp);
@@ -213,29 +234,37 @@ function nuevaPregunta(enfocar = true) {
     mostrarPuntaje();
     resultado.className = 'resultado ' + (r.bien ? 'bien' : 'mal');
     resultado.replaceChildren(crear('strong', '', r.bien ? '¡Bien! ' : 'No. '), r.mensaje);
-    if (botonElegido) botonElegido.classList.add(r.bien ? 'bien' : 'mal');
+    if (p.opciones) {
+      origen.classList.add(r.bien ? 'bien' : 'mal');
+      if (!r.bien) cont.querySelectorAll('.opciones button').forEach((b) => { if (p.corregir(b.textContent).bien) b.classList.add('era'); });
+    } else if (!r.bien) reanimar(origen, 'sacudir');
+    if (r.bien) {
+      const caja = origen.getBoundingClientRect();
+      confeti(caja.left + caja.width / 2, caja.top + caja.height / 2);
+    }
     cont.querySelectorAll('.opciones button, form input, form button').forEach((b) => { b.disabled = true; });
     otra.hidden = false;
-    otra.focus();
+    otra.focus({ preventScroll: true });
   };
 
   if (p.opciones) {
     const ops = crear('div', 'opciones');
-    for (const o of p.opciones) {
+    p.opciones.forEach((o, i) => {
       const b = crear('button', '', o);
       b.type = 'button';
+      b.style.setProperty('--i', i);
       b.onclick = () => responder(o, b);
       ops.append(b);
-    }
+    });
     cont.append(ops);
   } else {
-    const form = crear('form');
+    const form = crear('form', 'buscador');
     const input = crear('input');
     input.placeholder = p.ayuda;
     input.autocomplete = 'off';
     input.spellcheck = false;
-    form.append(input, crear('button', '', 'Comprobar'));
-    form.onsubmit = (ev) => { ev.preventDefault(); responder(input.value); };
+    form.append(input, crear('button', 'boton', 'Comprobar'));
+    form.onsubmit = (ev) => { ev.preventDefault(); responder(input.value, form); };
     cont.append(form);
     if (enfocar) setTimeout(() => input.focus({ preventScroll: true }));
   }
@@ -243,5 +272,5 @@ function nuevaPregunta(enfocar = true) {
   cont.append(resultado, otra);
 }
 
-$('tema').onchange = nuevaPregunta;
+$('tema').onchange = () => nuevaPregunta();
 nuevaPregunta(false);
