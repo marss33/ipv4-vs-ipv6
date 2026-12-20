@@ -819,7 +819,7 @@ td.puntos { text-align: center; color: var(--suave); }
 #pregunta { animation: subir 0.4s; }
 #pregunta.nueva { animation: subir 0.4s; }
 .enunciado { font-size: 1.15rem; font-weight: 700; margin: 0 0 10px; }
-.dato-pregunta { font-family: var(--mono); font-size: clamp(1rem, 2.8vw, 1.3rem); font-weight: 700; padding: 12px 16px; border-radius: 12px; background: var(--tarjeta-fuerte); border: 1px solid var(--borde); margin: 0 0 14px; word-break: break-all; }
+.dato-pregunta { font-family: var(--mono); font-size: clamp(1rem, 2.8vw, 1.3rem); font-weight: 700; padding: 12px 16px; border-radius: 12px; background: var(--tarjeta-fuerte); border: 1px solid var(--borde); margin: 0 0 14px; word-break: break-all; white-space: pre-line; }
 .opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .opciones button {
   padding: 14px;

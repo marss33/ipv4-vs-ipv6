@@ -46,6 +46,30 @@ const SITUACIONES = [
 
 const soloDigitos = (s) => s.replace(/[.\s,]/g, '');
 
+// Para las preguntas de ruteo: una tabla chica con rutas que se pisan
+function tablaDePractica() {
+  const g = entero(1, 0xfff);
+  const s = entero(2, 0xfe);
+  const red32 = 0x20010db8n << 96n;
+  const red48 = red32 | (BigInt(g) << 80n);
+  const red64 = red48 | (BigInt(s) << 64n);
+  return { g, s, rutas: [['eth0', red32, 32], ['eth1', red48, 48], ['eth2', red64, 64], ['eth3', 0n, 0]] };
+}
+
+function rutaGanadora(n, rutas) {
+  let mejor = null;
+  for (const r of rutas) if (enRango(n, r[1], r[2], 128) && (!mejor || r[2] > mejor[2])) mejor = r;
+  return mejor;
+}
+
+function destinoParaRuta(iface, { g, s, rutas }) {
+  const id = BigInt(elegir([1, 0x10, 0x42, entero(1, 0xffff)]));
+  if (iface === 'eth2') return rutas[2][1] | id;
+  if (iface === 'eth1') return rutas[1][1] | (BigInt(elegir([s - 1, s + 1, s << 4 & 0xffff, entero(0x100, 0xffff)])) << 64n) | id;
+  if (iface === 'eth0') return rutas[0][1] | (BigInt(elegir([g - 1, g + 1, g ^ 0x10, entero(1, 0xffff)]) || 1) << 80n) | id;
+  return (BigInt(0x2a00 + entero(0, 0xff)) << 112n) | (BigInt(entero(1, 0xffff)) << 80n) | id;
+}
+
 function opcionesCon(correcta, otras, cantidad = 4) {
   const resto = mezclar([...new Set(otras)].filter((o) => o !== correcta)).slice(0, cantidad - 1);
   return mezclar([correcta, ...resto]);
@@ -150,6 +174,56 @@ const PREGUNTAS = [
         bien: soloDigitos(resp) === String(bien),
         mensaje: `Hay ${chica - grande} bits de diferencia: 2^${chica - grande} = ${bien.toLocaleString('es-AR')}.`,
       }),
+    };
+  }],
+  ['ruteo', () => {
+    const tabla = tablaDePractica();
+    const n = destinoParaRuta(elegir(['eth0', 'eth1', 'eth2', 'eth3']), tabla);
+    const gana = rutaGanadora(n, tabla.rutas);
+    const coinciden = tabla.rutas.filter((r) => enRango(n, r[1], r[2], 128)).map((r) => `${comprimirGrupos(r[1])}/${r[2]}`);
+    return {
+      texto: '¿Por qué interfaz sale este paquete?',
+      dato: tabla.rutas.map((r) => `${comprimirGrupos(r[1])}/${r[2]} → ${r[0]}`).join('\n') + `\n\nDestino: ${comprimirGrupos(n)}`,
+      opciones: ['eth0', 'eth1', 'eth2', 'eth3'],
+      corregir: (resp) => ({
+        bien: resp === gana[0],
+        mensaje: coinciden.length > 1
+          ? `Coinciden ${coinciden.join(', ')} y gana la más larga: ${gana[0]}.`
+          : `Solo coincide la ruta por defecto ::/0, así que sale por ${gana[0]}.`,
+      }),
+    };
+  }],
+  ['ruteo', () => {
+    const caso = elegir(['reenvia', 'reenvia', 'linklocal', 'multicast', 'hop', 'mtu']);
+    let destino = comprimirGrupos((0x20010db8n << 96n) | (BigInt(entero(1, 0xfff)) << 80n) | BigInt(entero(1, 0xffff)));
+    let hop = elegir([64, 128, 255, 2]);
+    const mtu = elegir([1500, 1280]);
+    let tam = entero(80, mtu);
+    let correcta = 'Lo reenvía';
+    let porque = `El Hop Limit alcanza y el paquete entra en la MTU, así que sale con Hop Limit ${hop - 1}.`;
+    if (caso === 'linklocal') {
+      destino = comprimirGrupos((0xfe80n << 112n) | BigInt(entero(1, 0xffff)));
+      correcta = 'Lo descarta';
+      porque = 'fe80::/10 es link-local: solo vale dentro del enlace y un router nunca la reenvía.';
+    } else if (caso === 'multicast') {
+      destino = elegir(['ff02::1', 'ff02::2']);
+      hop = elegir([1, 255]);
+      correcta = 'Lo procesa el router';
+      porque = `${destino} es multicast de enlace: el router lo recibe y lo procesa, pero no lo reenvía.`;
+    } else if (caso === 'hop') {
+      hop = 1;
+      correcta = 'Lo descarta';
+      porque = 'Con Hop Limit 1, al restarle 1 queda en 0: se descarta y se avisa con ICMPv6 Time Exceeded.';
+    } else if (caso === 'mtu') {
+      tam = mtu === 1280 ? 1500 : entero(1501, 4000);
+      correcta = 'Lo descarta';
+      porque = `Mide ${tam} bytes y la MTU de la salida es ${mtu}. En IPv6 los routers no fragmentan: se descarta y se avisa con ICMPv6 Packet Too Big.`;
+    }
+    return {
+      texto: '¿Qué hace el router con este paquete?',
+      dato: `Destino: ${destino}\nHop Limit: ${hop}\nTamaño: ${tam} bytes (MTU de la salida: ${mtu})`,
+      opciones: ['Lo reenvía', 'Lo descarta', 'Lo procesa el router'],
+      corregir: (resp) => ({ bien: resp === correcta, mensaje: `${correcta}. ${porque}` }),
     };
   }],
   ['teoria', () => {
