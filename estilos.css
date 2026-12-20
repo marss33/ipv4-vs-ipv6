@@ -211,6 +211,38 @@ button:disabled { opacity: 0.45; cursor: default; }
 .tarjeta-menu:hover .icono-tarjeta { transform: scale(1.1) rotate(-6deg); }
 .icono-tarjeta svg { width: 30px; height: 30px; stroke-width: 2; }
 
+/* La franja del juego, arriba de los íconos */
+.tarjeta-juego {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radio);
+  border: 1px solid transparent;
+  background: linear-gradient(var(--fondo), var(--fondo)) padding-box, var(--degradado) border-box;
+  color: var(--texto);
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(139, 123, 255, 0.18);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+  animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.tarjeta-juego:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(139, 123, 255, 0.32); }
+.icono-juego {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--degradado);
+  color: #fff;
+}
+.icono-juego svg { width: 28px; height: 28px; }
+.textos-juego { display: grid; line-height: 1.25; }
+.textos-juego strong { font-size: 1.05rem; }
+.textos-juego small { color: var(--suave); }
+.tarjeta-juego .jugar { margin-left: auto; padding: 8px 16px; border-radius: 99px; background: var(--degradado); color: #fff; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+
 /* ============ Vistas ============ */
 
 main { max-width: 1000px; margin: 0 auto; padding: 28px clamp(14px, 4vw, 40px) 60px; }
@@ -835,7 +867,9 @@ td.puntos { text-align: center; color: var(--suave); }
 
 @media (max-width: 700px) {
   .grilla-menu { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .tarjeta-menu:last-child:nth-child(3n + 1) { grid-column: 2; }
+  .tarjeta-menu:last-child:nth-child(3n + 2) { grid-column: 2; }
+  .tarjeta-juego { padding: 10px 12px; gap: 10px; }
+  .icono-juego { width: 42px; height: 42px; border-radius: 14px; }
   .icono-tarjeta { width: 56px; height: 56px; border-radius: 18px; }
   .tarjeta-menu { font-size: 0.85rem; padding: 14px 2px 10px; }
   .marca-texto, .titulo-vista { display: none; }

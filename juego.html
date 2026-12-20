@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060a17">
+  <meta name="description" content="Hop Limit: sos un router IPv6 y tenés que mandar cada paquete por la interfaz correcta.">
+  <title>Hop Limit · el juego del router IPv6</title>
+  <link rel="stylesheet" href="juego.css">
+</head>
+<body>
+  <canvas id="fondo" aria-hidden="true"></canvas>
+
+  <div class="juego" id="juego">
+    <header class="hud">
+      <button type="button" class="hud-boton" id="pausar" title="Pausa (P)" aria-label="Pausa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+      </button>
+      <div class="hud-nivel">
+        <div class="hud-nivel-texto"><strong id="hud-nombre"></strong><small id="hud-cuenta"></small></div>
+        <div class="hud-progreso"><i id="hud-barra"></i></div>
+      </div>
+      <div class="hud-puntos"><small>Puntos</small><strong id="hud-puntos">0</strong></div>
+      <div class="hud-combo" id="hud-combo"><b>x1</b><small>combo</small></div>
+      <div class="hud-vidas" id="hud-vidas" aria-label="Vidas"></div>
+      <button type="button" class="hud-boton boton-sonido" id="hud-sonido" aria-label="Sonido"></button>
+    </header>
+
+    <p class="regla" id="regla"></p>
+
+    <main class="tablero">
+      <section class="lado-cola" aria-label="Paquetes que llegan">
+        <div class="campo" id="campo"></div>
+        <div class="router" id="router">
+          <span class="router-nombre"><span class="led"></span>Router</span>
+          <span class="buffer-caja"><small>Buffer</small><span class="buffer" id="buffer"></span><b id="buffer-texto">0/6</b></span>
+        </div>
+        <div class="aviso" id="aviso" aria-live="polite"></div>
+      </section>
+
+      <section class="lado-tabla" aria-label="Tabla de ruteo">
+        <div class="tabla-cabeza"><span>Tabla de ruteo</span><small>prefijo → interfaz</small></div>
+        <div class="acciones" id="acciones"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="pantalla" id="pantalla" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <script src="ip.js"></script>
+  <script src="azar.js"></script>
+  <script src="juego-niveles.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>
