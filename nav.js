@@ -12,6 +12,7 @@ const ICONOS = {
   avion: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',
   puente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   columnas: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 10h18"/>',
+  control: '<path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/>',
   diana: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   luna: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -48,10 +49,21 @@ function tarjetaMenu(v, i) {
   return a;
 }
 
-VISTAS.forEach((v, i) => {
-  $('inicio-grilla').append(tarjetaMenu(v, i));
-  $('menu-grilla').append(tarjetaMenu(v, i));
-});
+// El juego va aparte (juego.html), como una franja arriba de los íconos
+function tarjetaJuego() {
+  const a = crear('a', 'tarjeta-juego');
+  a.href = 'juego.html';
+  const icono = crear('span', 'icono-juego');
+  icono.innerHTML = svg('control');
+  const textos = crear('span', 'textos-juego');
+  textos.append(crear('strong', '', 'Hop Limit'), crear('small', '', 'El juego: sos un router IPv6'));
+  a.append(icono, textos, crear('span', 'jugar', 'Jugar ▶'));
+  return a;
+}
+
+for (const grilla of ['inicio-grilla', 'menu-grilla']) {
+  $(grilla).append(tarjetaJuego(), ...VISTAS.map(tarjetaMenu));
+}
 
 // ---------- Encabezado y pie de cada vista ----------
 
